@@ -257,7 +257,7 @@ export default function ProductsScreen() {
                   <Image
                     source={{ uri: productImage }}
                     style={styles.productImage}
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View style={styles.imagePlaceholder}>
