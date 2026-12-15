@@ -379,7 +379,7 @@ export default function AddOfferScreen() {
             <Image
               source={{ uri: imageUri }}
               style={styles.image}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           ) : (
             <View style={styles.imagePlaceholder}>
