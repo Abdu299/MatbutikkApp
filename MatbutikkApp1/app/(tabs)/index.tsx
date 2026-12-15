@@ -263,7 +263,7 @@ export default function OffersScreen() {
                   <Image
                     source={{ uri: offerImage }}
                     style={styles.offerImage}
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View style={styles.imagePlaceholder}>
