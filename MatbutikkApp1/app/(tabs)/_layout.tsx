@@ -1,7 +1,11 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 18);
+
   return (
     <Tabs
       screenOptions={{
@@ -10,9 +14,9 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: "#77727A",
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 82,
+          height: 64 + bottomPadding,
           paddingTop: 8,
-          paddingBottom: 18,
+          paddingBottom: bottomPadding,
           backgroundColor: "#F7F2F8",
           borderTopWidth: 1,
           borderTopColor: "#E4D8E8",
