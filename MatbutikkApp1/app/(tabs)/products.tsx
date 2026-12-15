@@ -42,6 +42,9 @@ export default function ProductsScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [imageSizes, setImageSizes] = useState<
+    Record<string, { uri: string; aspectRatio: number }>
+  >({});
   const [updatingLikeId, setUpdatingLikeId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -171,6 +174,7 @@ export default function ProductsScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <FlatList
         data={products}
+        extraData={imageSizes}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -252,12 +256,40 @@ export default function ProductsScreen() {
                 })
               }
             >
-              <View style={styles.imageContainer}>
+              <View
+                style={[
+                  styles.imageContainer,
+                  {
+                    aspectRatio:
+                      imageSizes[item.id]?.uri === productImage
+                        ? imageSizes[item.id].aspectRatio
+                        : 3 / 2,
+                  },
+                ]}
+              >
                 {productImage ? (
                   <Image
                     source={{ uri: productImage }}
                     style={styles.productImage}
                     resizeMode="contain"
+                    onLoad={({ nativeEvent: { source } }) => {
+                      const { width, height } = source;
+                      if (width > 0 && height > 0) {
+                        const aspectRatio = width / height;
+                        if (!Number.isFinite(aspectRatio)) return;
+                        setImageSizes((previous) => {
+                          const existing = previous[item.id];
+                          if (
+                            existing?.uri === productImage &&
+                            existing.aspectRatio === aspectRatio
+                          ) return previous;
+                          return {
+                            ...previous,
+                            [item.id]: { uri: productImage, aspectRatio },
+                          };
+                        });
+                      }
+                    }}
                   />
                 ) : (
                   <View style={styles.imagePlaceholder}>
@@ -399,15 +431,14 @@ const styles = StyleSheet.create({
   },
 
   imageContainer: {
-    height: 260,
+    width: "100%",
     position: "relative",
     overflow: "hidden",
     backgroundColor: "#EEE7F3",
   },
 
   productImage: {
-    width: "100%",
-    height: "100%",
+    ...StyleSheet.absoluteFillObject,
   },
 
   imagePlaceholder: {
