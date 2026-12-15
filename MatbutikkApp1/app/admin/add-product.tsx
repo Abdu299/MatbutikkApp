@@ -336,7 +336,7 @@ export default function AddProductScreen() {
             <Image
               source={{ uri: imageUri }}
               style={styles.image}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           ) : (
             <View style={styles.imagePlaceholder}>
