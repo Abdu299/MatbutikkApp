@@ -45,6 +45,9 @@ export default function OffersScreen() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [imageSizes, setImageSizes] = useState<
+    Record<string, { uri: string; aspectRatio: number }>
+  >({});
   const [updatingLikeId, setUpdatingLikeId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -177,6 +180,7 @@ export default function OffersScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <FlatList
         data={offers}
+        extraData={imageSizes}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -258,12 +262,40 @@ export default function OffersScreen() {
                 })
               }
             >
-              <View style={styles.imageContainer}>
+              <View
+                style={[
+                  styles.imageContainer,
+                  {
+                    aspectRatio:
+                      imageSizes[item.id]?.uri === offerImage
+                        ? imageSizes[item.id].aspectRatio
+                        : 3 / 2,
+                  },
+                ]}
+              >
                 {offerImage ? (
                   <Image
                     source={{ uri: offerImage }}
                     style={styles.offerImage}
                     resizeMode="contain"
+                    onLoad={({ nativeEvent: { source } }) => {
+                      const { width, height } = source;
+                      if (width > 0 && height > 0) {
+                        const aspectRatio = width / height;
+                        if (!Number.isFinite(aspectRatio)) return;
+                        setImageSizes((previous) => {
+                          const existing = previous[item.id];
+                          if (
+                            existing?.uri === offerImage &&
+                            existing.aspectRatio === aspectRatio
+                          ) return previous;
+                          return {
+                            ...previous,
+                            [item.id]: { uri: offerImage, aspectRatio },
+                          };
+                        });
+                      }
+                    }}
                   />
                 ) : (
                   <View style={styles.imagePlaceholder}>
@@ -425,15 +457,14 @@ const styles = StyleSheet.create({
   },
 
   imageContainer: {
-    height: 260,
+    width: "100%",
     position: "relative",
     overflow: "hidden",
     backgroundColor: "#E9E0EF",
   },
 
   offerImage: {
-    width: "100%",
-    height: "100%",
+    ...StyleSheet.absoluteFillObject,
   },
 
   imagePlaceholder: {
